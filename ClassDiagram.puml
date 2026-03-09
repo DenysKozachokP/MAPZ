@@ -1,0 +1,29 @@
+@startuml
+
+class SizeConverter {
+    +convert(category: String, value: float, from: String, to: String): float
+}
+
+class SizeTable {
+    +category: String
+    +sizes: Map<String, List<float>>
+    +getEquivalentSize(from: String, to: String, value: float): float
+}
+
+class UserInterface {
+    +selectCategory()
+    +inputSize()
+    +selectStandards()
+    +showResult()
+}
+
+class AdminPanel {
+    +addSizeTable()
+    +editSizeTable()
+}
+
+SizeConverter --> SizeTable : використовує
+UserInterface --> SizeConverter
+AdminPanel --> SizeTable
+
+@enduml

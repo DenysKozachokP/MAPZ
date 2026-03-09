@@ -1,0 +1,121 @@
+@startuml
+package "CMMS System" {
+
+' ===== Базовий клас =====
+class BaseEntity {
+    - id : int
+    - createdAt : Date
+    - updatedAt : Date
+}
+
+' ===== Обладнання =====
+class Equipment {
+    - name : String
+    - location : String
+    - status : String
+    + getStatus()
+    + updateStatus()
+}
+
+' ===== Робоче завдання =====
+class WorkOrder {
+    - title : String
+    - description : String
+    - priority : String
+    - status : String
+    + assignTechnician()
+    + completeWork()
+}
+
+' ===== Матеріали до WorkOrder =====
+class WorkOrderMaterial {
+    - quantity : int
+    + reservePart()
+}
+
+' ===== Коментар =====
+class Comment {
+    - text : String
+    - timestamp : Date
+}
+
+' ===== Технік =====
+class Technician {
+    - name : String
+    - phone : String
+    + takeOrder()
+    + finishOrder()
+}
+
+' ===== Планове ТО =====
+class MaintenanceSchedule {
+    - intervalDays : int
+    - nextDate : Date
+    + recalculateNextDate()
+}
+
+' ===== Запасні частини =====
+class SparePart {
+    - name : String
+    - quantity : int
+    + deductQuantity()
+}
+
+' ===== Сенсорні дані =====
+class SensorData {
+    - temperature : float
+    - vibration : float
+    - timestamp : Date
+}
+
+' ===== Repository =====
+interface IEquipmentRepository {
+    + getAll()
+    + getById(id)
+    + save(equipment)
+}
+
+class EquipmentRepository {
+    + getAll()
+    + getById(id)
+    + save(equipment)
+}
+
+' ========= Наслідування =========
+Equipment --|> BaseEntity
+WorkOrder --|> BaseEntity
+Technician --|> BaseEntity
+SparePart --|> BaseEntity
+MaintenanceSchedule --|> BaseEntity
+WorkOrderMaterial --|> BaseEntity
+Comment --|> BaseEntity
+SensorData --|> BaseEntity
+
+' ========= Зв’язки =========
+
+' Агрегація: обладнання має багато WorkOrder
+Equipment o-- "0..*" WorkOrder : generates >
+
+' Композиція: WorkOrder включає матеріали
+WorkOrder *-- "0..*" WorkOrderMaterial : uses >
+
+' Композиція: WorkOrder включає коментарі
+WorkOrder *-- "0..*" Comment : has >
+
+' Асоціація: WorkOrder призначається техніку
+Technician "1" --> "0..*" WorkOrder : assigned >
+
+' Агрегація: WorkOrder використовує SparePart
+WorkOrder o-- "0..*" SparePart : requires >
+
+' Композиція: Equipment містить сенсорні дані
+Equipment *-- "0..*" SensorData : collects >
+
+' Композиція: Equipment містить графік ТО
+Equipment *-- MaintenanceSchedule : schedule >
+
+' Реалізація Repository
+IEquipmentRepository <|.. EquipmentRepository
+
+}
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title Архітектура веб-системи управління технічним обслуговуванням (PHP + Laravel)
+
+actor "Користувач\n(оператор / технік / адміністратор)" as User
+
+node "Клієнтський рівень" {
+  component "Web-браузер\n(UI інтерфейс)"
+}
+
+node "Сервер застосунку" {
+
+  component "Laravel Application" {
+
+    component "Auth Module\n(автентифікація, ролі)"
+    component "Equipment Module\n(обладнання)"
+    component "Maintenance Requests Module\n(заявки ТО)"
+    component "Work Management Module\n(виконання робіт)"
+    component "Analytics & Reports Module\n(аналітика, звіти)"
+    component "Notification Module\n(сповіщення)"
+  }
+
+  component "Logging & Monitoring"
+}
+
+node "Рівень даних" {
+  database "MySQL Database" {
+    component "Users"
+    component "Equipment"
+    component "MaintenanceRequests"
+    component "MaintenanceTasks"
+    component "Reports"
+    component "Logs"
+  }
+}
+
+User --> "Web-браузер\n(UI інтерфейс)"
+
+"Web-браузер\n(UI інтерфейс)" --> "Laravel Application"
+
+"Laravel Application" --> "Auth Module\n(автентифікація, ролі)"
+"Laravel Application" --> "Equipment Module\n(обладнання)"
+"Laravel Application" --> "Maintenance Requests Module\n(заявки ТО)"
+"Laravel Application" --> "Work Management Module\n(виконання робіт)"
+"Laravel Application" --> "Analytics & Reports Module\n(аналітика, звіти)"
+"Laravel Application" --> "Notification Module\n(сповіщення)"
+
+"Auth Module\n(автентифікація, ролі)" --> "MySQL Database"
+"Equipment Module\n(обладнання)" --> "MySQL Database"
+"Maintenance Requests Module\n(заявки ТО)" --> "MySQL Database"
+"Work Management Module\n(виконання робіт)" --> "MySQL Database"
+"Analytics & Reports Module\n(аналітика, звіти)" --> "MySQL Database"
+
+"Laravel Application" --> "Logging & Monitoring"
+"Logging & Monitoring" --> "MySQL Database"
+
+@enduml

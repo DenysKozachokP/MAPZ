@@ -1,0 +1,20 @@
+@startuml
+
+package "UI Layer" {
+    [User Interface]
+    [Admin Panel]
+}
+
+package "Logic Layer" {
+    [Size Converter]
+}
+
+package "Data Layer" {
+    [Size Tables Storage]
+}
+
+[User Interface] --> [Size Converter]
+[Admin Panel] --> [Size Tables Storage]
+[Size Converter] --> [Size Tables Storage]
+
+@enduml

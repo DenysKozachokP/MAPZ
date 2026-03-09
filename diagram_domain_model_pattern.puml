@@ -1,0 +1,192 @@
+@startuml
+title Діаграма класів доменного рівня з використанням патернів
+
+skinparam classAttributeIconSize 0
+
+' =========================
+' СПІЛЬНІ ДОМЕННІ АБСТРАКЦІЇ
+' =========================
+
+interface IEntity {
+  +IReadOnlyList<IDomainEvent> DomainEvents
+  +ClearDomainEvents()
+}
+
+interface IDomainEvent {
+  +Guid Id
+  +DateTime OccurredOnUtc
+}
+
+abstract class Entity<TId> {
+  -List<IDomainEvent> _domainEvents
+  +TId Id
+  +RaiseDomainEvent(event : IDomainEvent)
+  +ClearDomainEvents()
+}
+
+IEntity <|.. Entity
+IDomainEvent <|.. MaintenanceRequestCreatedDomainEvent
+IDomainEvent <|.. MaintenanceRequestClosedDomainEvent
+IDomainEvent <|.. MaintenanceTaskCompletedDomainEvent
+IDomainEvent <|.. EquipmentDeactivatedDomainEvent
+IDomainEvent <|.. MaintenancePlanScheduledDomainEvent
+IDomainEvent <|.. MaintenanceReportGeneratedDomainEvent
+
+
+' =========================
+' RESULT PATTERN
+' =========================
+
+class Error {
+  +Code
+  +Description
+}
+
+class Result {
+  +bool IsSuccess
+  +bool IsFailure
+  +Error Error
+  +Success()
+  +Failure(error : Error)
+}
+
+class Result<T> {
+  +T Value
+}
+
+
+
+class ValidationError {
+  +IReadOnlyList<Error> Errors
+  +FromResults(results)
+}
+
+class ValidationBuilder <<Builder>> {
+  -List<Result> _results
+  +Add(result : Result)
+  +Add<T>(result : Result<T>)
+  +Build<T>(valueFactory)
+}
+
+ValidationBuilder --> Result
+ValidationError --> Error
+
+
+' =========================
+' ДОМЕННІ СУТНОСТІ
+' =========================
+
+class User {
+  +UserId Id
+  +FirstName
+  +LastName
+  +Email
+  +Role
+  +Create() : Result<User>
+  +Update() : Result
+  +Deactivate() : Result
+}
+
+class Equipment {
+  +EquipmentId Id
+  +Name
+  +Type
+  +Location
+  +Status
+  +CommissionedOnUtc
+  +Create() : Result<Equipment>
+  +Update() : Result
+  +Deactivate() : Result
+}
+
+class MaintenanceRequest {
+  +RequestId Id
+  +Description
+  +Priority
+  +Status
+  +CreatedOnUtc
+  +ScheduledOnUtc
+  +ClosedOnUtc
+  +Create() : Result<MaintenanceRequest>
+  +AssignTechnician() : Result
+  +Cancel() : Result
+  +Close() : Result
+}
+
+class MaintenanceTask {
+  +TaskId Id
+  +Name
+  +Description
+  +EstimatedDuration
+  +Status
+  +Start() : Result
+  +Complete() : Result
+}
+
+class MaintenancePlan {
+  +PlanId Id
+  +Name
+  +Description
+  +IntervalDays
+  +NextRunDate
+  +Create() : Result<MaintenancePlan>
+  +Update() : Result
+  +Deactivate() : Result
+}
+
+class MaintenanceReport {
+  +ReportId Id
+  +Summary
+  +WorkPerformed
+  +CreatedOnUtc
+  +Generate() : Result<MaintenanceReport>
+}
+
+class SparePart {
+  +SparePartId Id
+  +Name
+  +QuantityInStock
+  +Unit
+  +UpdateStock() : Result
+}
+
+class AnalyticsRecord {
+  +AnalyticsId Id
+  +Period
+  +TotalRequests
+  +CompletedRequests
+  +AverageDuration
+  +Generate() : Result<AnalyticsRecord>
+}
+
+' Наслідування від базової сутності
+Entity <|-- User
+Entity <|-- Equipment
+Entity <|-- MaintenanceRequest
+Entity <|-- MaintenanceTask
+Entity <|-- MaintenancePlan
+Entity <|-- MaintenanceReport
+Entity <|-- SparePart
+Entity <|-- AnalyticsRecord
+
+
+' =========================
+' ДОМЕННІ ПОДІЇ
+' =========================
+
+class MaintenanceRequestCreatedDomainEvent
+class MaintenanceRequestClosedDomainEvent
+class MaintenanceTaskCompletedDomainEvent
+class EquipmentDeactivatedDomainEvent
+class MaintenancePlanScheduledDomainEvent
+class MaintenanceReportGeneratedDomainEvent
+
+MaintenanceRequest --> MaintenanceRequestCreatedDomainEvent
+MaintenanceRequest --> MaintenanceRequestClosedDomainEvent
+MaintenanceTask --> MaintenanceTaskCompletedDomainEvent
+Equipment --> EquipmentDeactivatedDomainEvent
+MaintenancePlan --> MaintenancePlanScheduledDomainEvent
+MaintenanceReport --> MaintenanceReportGeneratedDomainEvent
+
+
+@enduml

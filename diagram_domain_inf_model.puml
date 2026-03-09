@@ -1,0 +1,155 @@
+@startuml
+title CQRS та Outbox для сценарію "Закриття заявки на ТО"
+
+skinparam classAttributeIconSize 0
+
+' =========================
+' CQRS - COMMAND SIDE
+' =========================
+
+class CloseMaintenanceRequestCommand <<Command>> {
+  +Guid RequestId
+}
+
+class CloseMaintenanceRequestCommandHandler <<CommandHandler>> {
+  -IMaintenanceRequestRepository _repository
+  -IUserContext _userContext
+  -IDateTimeProvider _dateTimeProvider
+  -IUnitOfWork _unitOfWork
+  +Handle(cmd : CloseMaintenanceRequestCommand) : Task<Result>
+}
+
+CloseMaintenanceRequestCommandHandler --> IMaintenanceRequestRepository
+CloseMaintenanceRequestCommandHandler --> IUserContext
+CloseMaintenanceRequestCommandHandler --> IDateTimeProvider
+CloseMaintenanceRequestCommandHandler --> IUnitOfWork
+
+
+' =========================
+' DOMAIN EVENT
+' =========================
+
+class MaintenanceRequestClosedDomainEvent <<DomainEvent>> {
+  +Guid RequestId
+  +DateTime ClosedOnUtc
+}
+
+class MaintenanceRequestClosedDomainEventHandler {
+  -ISender _sender
+  -IEventBus _eventBus
+  +Handle(evt : MaintenanceRequestClosedDomainEvent)
+}
+
+MaintenanceRequestClosedDomainEventHandler --> ISender
+MaintenanceRequestClosedDomainEventHandler --> IEventBus
+
+
+' =========================
+' REPOSITORY & DB
+' =========================
+
+interface IMaintenanceRequestRepository <<Repository>> {
+  +Task<MaintenanceRequest?> GetByIdAsync(id)
+  +void Add(request)
+}
+
+class MaintenanceRequestRepository
+MaintenanceRequestRepository ..|> IMaintenanceRequestRepository
+MaintenanceRequestRepository --> MaintenanceDbContext
+
+class MaintenanceDbContext <<DbContext>> {
+  +DbSet<MaintenanceRequest> MaintenanceRequests
+  +DbSet<OutboxMessage> OutboxMessages
+  +DbSet<InboxMessage> InboxMessages
+}
+
+class MaintenanceRequestConfiguration <<EF Configuration>>
+
+MaintenanceRequestConfiguration --> MaintenanceDbContext
+
+
+' =========================
+' UNIT OF WORK & SERVICES
+' =========================
+
+interface IUnitOfWork {
+  +SaveChangesAsync()
+}
+
+interface IUserContext {
+  +UserId
+  +HasPermission(permission)
+}
+
+interface IDateTimeProvider {
+  +UtcNow
+}
+
+interface ISender
+interface IEventBus
+
+
+' =========================
+' OUTBOX PATTERN
+' =========================
+
+class InsertOutboxMessagesInterceptor {
+  +SavingChanges()
+}
+
+InsertOutboxMessagesInterceptor --> MaintenanceDbContext
+
+class OutboxMessage {
+  +Guid Id
+  +string Type
+  +string Content
+  +DateTime OccurredOnUtc
+  +DateTime? ProcessedOnUtc
+  +string? Error
+}
+
+class OutboxMessageConsumer {
+  +Guid OutboxMessageId
+  +string Name
+}
+
+MaintenanceDbContext --> OutboxMessage
+OutboxMessage --> OutboxMessageConsumer
+
+
+' =========================
+' INBOX PATTERN
+' =========================
+
+class InboxMessage {
+  +Guid Id
+  +string Type
+  +string Content
+  +DateTime ReceivedOnUtc
+}
+
+class InboxMessageConsumer {
+  +Guid InboxMessageId
+  +string Name
+}
+
+MaintenanceDbContext --> InboxMessage
+InboxMessage --> InboxMessageConsumer
+
+
+' =========================
+' INTEGRATION HANDLERS
+' =========================
+
+interface IIntegrationEventHandler<TEvent>
+
+class IntegrationEventHandlersFactory {
+  +GetHandlers(eventType, assembly)
+}
+
+IntegrationEventHandlersFactory --> IIntegrationEventHandler
+IntegrationEventHandlersFactory --> IServiceProvider
+
+interface IServiceProvider
+
+@enduml

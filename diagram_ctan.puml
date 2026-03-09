@@ -1,0 +1,25 @@
+@startuml
+title Життєвий цикл заявки на технічне обслуговування
+
+[*] --> Pending : створення заявки
+
+Pending : entry / заявку створено
+Assigned : entry / техніка призначено
+InProgress : entry / виконується ТО
+Completed : entry / результат зафіксовано
+Cancelled : entry / заявку скасовано
+Rejected : entry / заявку відхилено
+
+Pending --> Assigned : Confirm()\n[призначено техніка]
+Pending --> Rejected : Reject()\n[відхилення заявки]
+
+Assigned --> InProgress : StartWork()\n[початок робіт]
+Assigned --> Cancelled : Cancel()\n[до початку робіт]
+
+InProgress --> Completed : Complete()\n[роботи завершено]
+
+Completed --> [*]
+Cancelled --> [*]
+Rejected --> [*]
+
+@enduml

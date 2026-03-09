@@ -1,0 +1,27 @@
+@startuml
+title Collaboration Diagram – CMMS (Compact)
+
+' Об’єкти
+object "Technician" as T
+object "WorkOrderController" as C
+object "WorkOrderService" as S
+object "EquipmentRepository" as ER
+object "WorkOrderRepository" as WR
+object "NotificationService" as N
+
+' Повідомлення (компактний формат)
+T -> C : 1. createWO(eqId, desc)
+C -> S : 2. createWO(...)
+S -> ER : 3. getEq(eqId)
+ER --> S : 4. eq
+
+S -> WR : 5. saveWO(wo)
+WR --> S : 6. ok
+
+S -> N : 7. notify(tech)
+N --> S : 8. sent
+
+S --> C : 9. woCreated
+C --> T : 10. ok
+
+@enduml

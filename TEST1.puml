@@ -1,0 +1,21 @@
+@startuml
+title Взаємодія користувача з CMMS (PHP + MySQL)
+
+actor "Користувач\n(технік/інженер)" as User
+
+participant "Web UI\n(браузер)" as UI
+participant "PHP Backend\n(CMMS система)" as Backend
+database "MySQL\nDatabase" as DB
+
+User -> UI : створення заявки\nна техобслуговування
+UI -> Backend : HTTPS / JSON запит
+
+Backend -> Backend : обробка запиту\n(перевірка даних,\nбізнес-логіка)
+
+Backend -> DB : SQL INSERT заявка
+DB --> Backend : результат збереження
+
+Backend -> UI : JSON-відповідь\n(заявка створена)
+UI -> User : відображення результату
+
+@enduml

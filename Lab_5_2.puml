@@ -1,0 +1,41 @@
+@startuml
+title Діаграма послідовності: Виконання заявки на ТО (CMMS)
+
+actor Technician
+participant MobileApp
+participant MaintenanceApi
+participant WorkOrderService
+participant EquipmentService
+participant InventoryService
+database PostgreSQL
+participant WorkOrderRepository
+participant NotificationService
+
+Technician -> MobileApp : Відкрити заявку
+MobileApp -> MaintenanceApi : openWorkOrder(id)
+MaintenanceApi -> WorkOrderService : validateWorkOrder()
+WorkOrderService -> WorkOrderRepository : getWorkOrder()
+WorkOrderRepository -> PostgreSQL : SELECT WorkOrder
+PostgreSQL --> WorkOrderRepository : дані
+WorkOrderRepository --> WorkOrderService : DTO заявки
+
+WorkOrderService -> EquipmentService : getEquipmentStatus()
+EquipmentService -> PostgreSQL : SELECT equipment_data
+PostgreSQL --> EquipmentService : дані
+
+WorkOrderService -> InventoryService : checkSpareParts()
+InventoryService -> PostgreSQL : SELECT materials
+PostgreSQL --> InventoryService : залишки
+
+MobileApp <-- WorkOrderService : дані заявки
+Technician -> MobileApp : Завантажити результати ТО
+MobileApp -> MaintenanceApi : completeWorkOrder(report)
+MaintenanceApi -> WorkOrderService : saveCompletion()
+
+WorkOrderService -> WorkOrderRepository : UPDATE WorkOrder
+WorkOrderRepository -> PostgreSQL : UPDATE
+
+WorkOrderService -> NotificationService : sendNotification()
+NotificationService -> Technician : Сповіщення про завершення
+
+@enduml

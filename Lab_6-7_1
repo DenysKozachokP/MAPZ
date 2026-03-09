@@ -1,0 +1,98 @@
+@startuml
+title Component Diagram – CMMS (Maintenance Management System)
+
+' =======================
+' Client Layer
+' =======================
+package "Client" {
+    component "Web UI" <<UI>>
+}
+
+' =======================
+' Backend Layer
+' =======================
+package "Backend (PHP / Laravel)" {
+
+    interface IWorkOrderAPI
+    interface IEquipmentAPI
+    interface ISensorAPI
+    interface IDeviceAPI
+    interface IUserAPI
+    interface INotificationAPI
+    interface IAnalyticsAPI
+
+    component "WorkOrder Service" <<Service>>
+    component "Equipment Service" <<Service>>
+    component "Sensor Manager" <<Service>>
+    component "Device Manager" <<Service>>
+    component "User Service" <<Service>>
+    component "Notification Service" <<Service>>
+    component "Analytics Service" <<Service>>
+}
+
+' UI → Backend API
+"Web UI" --> IWorkOrderAPI
+"Web UI" --> IEquipmentAPI
+"Web UI" --> ISensorAPI
+"Web UI" --> IDeviceAPI
+"Web UI" --> IUserAPI
+"Web UI" --> IAnalyticsAPI
+"Web UI" --> INotificationAPI
+
+' API → Services
+IWorkOrderAPI --> "WorkOrder Service"
+IEquipmentAPI --> "Equipment Service"
+ISensorAPI --> "Sensor Manager"
+IDeviceAPI --> "Device Manager"
+IUserAPI --> "User Service"
+INotificationAPI --> "Notification Service"
+IAnalyticsAPI --> "Analytics Service"
+
+' =======================
+' Device / Sensor Layer
+' =======================
+package "Physical Devices" {
+    component "Temperature Sensor" <<Sensor>>
+    component "Vibration Sensor" <<Sensor>>
+    component "Humidity Sensor" <<Sensor>>
+    component "Heater" <<Device>>
+    component "Cooling Fan" <<Device>>
+    component "Motor Controller" <<Device>>
+}
+
+"Sensor Manager" --> "Temperature Sensor"
+"Sensor Manager" --> "Vibration Sensor"
+"Sensor Manager" --> "Humidity Sensor"
+
+"Device Manager" --> "Heater"
+"Device Manager" --> "Cooling Fan"
+"Device Manager" --> "Motor Controller"
+
+' =======================
+' Storage Layer
+' =======================
+package "Data Storage" {
+    database "MySQL CMMS DB"
+    component "File Storage" <<Storage>>
+}
+
+"WorkOrder Service" --> "MySQL CMMS DB"
+"Equipment Service" --> "MySQL CMMS DB"
+"Sensor Manager" --> "MySQL CMMS DB"
+"Device Manager" --> "MySQL CMMS DB"
+"User Service" --> "MySQL CMMS DB"
+"Analytics Service" --> "MySQL CMMS DB"
+
+"Equipment Service" --> "File Storage"
+"WorkOrder Service" --> "File Storage"
+
+' =======================
+' External Services
+' =======================
+package "External Services" {
+    component "Email/SMS Provider" <<API>>
+}
+
+"Notification Service" --> "Email/SMS Provider"
+
+@enduml

@@ -1,0 +1,8 @@
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\bin\Debug\ConsoleApp1.exe.config
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\bin\Debug\ConsoleApp1.exe
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\bin\Debug\ConsoleApp1.pdb
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\obj\Debug\ConsoleApp1.csproj.AssemblyReference.cache
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\obj\Debug\ConsoleApp1.csproj.CoreCompileInputs.cache
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\obj\Debug\ConsoleApp1.exe
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\obj\Debug\ConsoleApp1.pdb
+F:\Навчання\Навчання_4_курс\Моделювання\Лаби\KW\ConsoleApp1\obj\Debug\ConsoleApp1.exe.config

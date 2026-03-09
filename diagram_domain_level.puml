@@ -1,0 +1,107 @@
+@startuml
+title Діаграма класів доменного рівня системи управління ТО
+
+skinparam classAttributeIconSize 0
+
+class User {
+  +UserId Id
+  +FirstName
+  +LastName
+  +Email
+  +Role
+  +Create()
+  +Update()
+  +Deactivate()
+}
+
+class Equipment {
+  +EquipmentId Id
+  +Name
+  +Type
+  +Location
+  +Status
+  +CommissionedOnUtc
+  +Create()
+  +Update()
+  +Deactivate()
+}
+
+class MaintenanceRequest {
+  +RequestId Id
+  +Description
+  +Priority
+  +Status
+  +CreatedOnUtc
+  +ScheduledOnUtc
+  +ClosedOnUtc
+  +Create()
+  +AssignTechnician()
+  +Cancel()
+  +Close()
+}
+
+class MaintenanceTask {
+  +TaskId Id
+  +Name
+  +Description
+  +EstimatedDuration
+  +Status
+  +Start()
+  +Complete()
+}
+
+class MaintenancePlan {
+  +PlanId Id
+  +Name
+  +Description
+  +IntervalDays
+  +NextRunDate
+  +Create()
+  +Update()
+  +Deactivate()
+}
+
+class MaintenanceReport {
+  +ReportId Id
+  +Summary
+  +WorkPerformed
+  +CreatedOnUtc
+  +Generate()
+}
+
+class SparePart {
+  +SparePartId Id
+  +Name
+  +QuantityInStock
+  +Unit
+  +UpdateStock()
+}
+
+class AnalyticsRecord {
+  +AnalyticsId Id
+  +Period
+  +TotalRequests
+  +CompletedRequests
+  +AverageDuration
+  +Generate()
+}
+
+' --- Зв’язки між сутностями ---
+
+User "1" -- "0..*" MaintenanceRequest : створює
+User "1" -- "0..*" MaintenanceTask : виконує
+
+Equipment "1" -- "0..*" MaintenanceRequest : обслуговується
+Equipment "1" -- "0..*" MaintenancePlan : має
+
+MaintenanceRequest "1" -- "1..*" MaintenanceTask : містить
+MaintenanceRequest "1" -- "0..1" MaintenanceReport : результат
+
+MaintenanceTask "0..*" -- "0..*" SparePart : використовує
+
+MaintenanceReport "0..*" -- "1" Equipment : для обладнання
+
+AnalyticsRecord ..> MaintenanceRequest : базується на
+AnalyticsRecord ..> MaintenanceTask : аналізує
+
+@enduml

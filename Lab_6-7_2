@@ -1,0 +1,43 @@
+@startuml
+title Deployment Diagram – CMMS for Fish Feed Production
+
+' === User Layer ===
+node "User Device\n(Technician / Engineer / Manager)" as UserDevice {
+  component "Web Browser" as Browser
+}
+
+' === Corporate Infrastructure ===
+node "Corporate Network" {
+
+  node "Application Server\n(PHP Laravel Backend)" as AppServer {
+    component "CMMS Web App (Laravel)" as Backend
+    component "Authentication Module" as Auth
+    component "Notification Module" as Notify
+  }
+
+  node "Database Server" as DBServer {
+    database "CMMS Database\n(MySQL)" as DB
+  }
+
+  node "File Storage Server" as FileSrv {
+    artifact "Maintenance Files\n(photos, manuals, reports)" as Files
+  }
+}
+
+' === External Services ===
+node "External Services" {
+  component "Email Gateway" as Email
+  component "SMS Provider" as SMS
+}
+
+' === Communication ===
+Browser --> Backend : HTTPS Requests\n(Create maintenance request,\nview equipment, reports)
+
+Backend --> Auth : Authentication\nJWT / Session
+Backend --> DB : SQL Queries\nWorkOrders, Equipment, Users
+Backend --> Files : Upload / Download\nreports, photos
+
+Backend --> Email : Send alerts
+Backend --> SMS : Send notifications
+
+@enduml
